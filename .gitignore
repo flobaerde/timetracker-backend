@@ -1,0 +1,20 @@
+# Composer
+/vendor/
+composer.lock
+
+# Configuration (Sensitive Data)
+/config/config.php
+
+# IDEs and Editors
+/.idea/
+/.vscode/
+*.swp
+*.swo
+
+# OS related files
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+/tmp/

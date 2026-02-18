@@ -7,8 +7,14 @@ use App\Controllers\UserController;
 use App\Controllers\LocationController;
 use App\Controllers\WorkTimeController;
 use App\Controllers\HealthController;
+use App\Controllers\AuthController;
 
 $router = new Router();
+
+// Auth routes
+$router->addRoute('POST', '/login', [AuthController::class, 'login']);
+$router->addRoute('POST', '/refresh', [AuthController::class, 'refresh']);
+$router->addRoute('POST', '/logout', [AuthController::class, 'logout']);
 
 // GET routes
 $router->addRoute('GET', '/health', [HealthController::class, 'check']);

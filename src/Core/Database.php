@@ -12,10 +12,13 @@ class Database
     public static function getConnection(): PDO
     {
         if (self::$instance === null) {
-            $host = 'localhost:8889';
-            $db   = 'timer_db';
-            $user = 'root';
-            $pass = 'root';
+            $config = require __DIR__ . '/../../config/config.php';
+            $dbConfig = $config['database'];
+
+            $host = $dbConfig['host'];
+            $db   = $dbConfig['dbname'];
+            $user = $dbConfig['user'];
+            $pass = $dbConfig['password'];
             $charset = 'utf8mb4';
 
             $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
