@@ -11,6 +11,11 @@ class User
     {
         $db = Database::getConnection();
         $stmt = $db->query("SELECT * FROM users");
-        return $stmt->fetchAll();
+        $users = $stmt->fetchAll();
+        
+        return array_map(function($user) {
+            $user['deleted'] = (bool)$user['deleted'];
+            return $user;
+        }, $users);
     }
 }

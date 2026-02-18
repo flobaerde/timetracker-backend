@@ -11,6 +11,11 @@ class Location
     {
         $db = Database::getConnection();
         $stmt = $db->query("SELECT * FROM locations");
-        return $stmt->fetchAll();
+        $locations = $stmt->fetchAll();
+        
+        return array_map(function($location) {
+            $location['deleted'] = (bool)$location['deleted'];
+            return $location;
+        }, $locations);
     }
 }

@@ -6,10 +6,12 @@ use App\Core\Router;
 use App\Controllers\UserController;
 use App\Controllers\LocationController;
 use App\Controllers\WorkTimeController;
+use App\Controllers\HealthController;
 
 $router = new Router();
 
 // GET routes
+$router->addRoute('GET', '/health', [HealthController::class, 'check']);
 $router->addRoute('GET', '/users', [UserController::class, 'index']);
 $router->addRoute('GET', '/locations', [LocationController::class, 'index']);
 $router->addRoute('GET', '/worktimes', [WorkTimeController::class, 'index']);
