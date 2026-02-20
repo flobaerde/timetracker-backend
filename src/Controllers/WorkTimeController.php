@@ -8,13 +8,31 @@ class WorkTimeController extends Controller
 {
     public function index(): void
     {
-        $worktimes = WorkTime::all();
+        // Wenn keine user_id angegeben ist, nur die Zeiten des angemeldeten Benutzers anzeigen
+        $userId = $_GET['user_id'] ?? null;
+        
+        if ($userId === null && isset($this->userContext['sub'])) {
+            $userId = $this->userContext['sub'];
+        }
+
+        if ($userId) {
+            $worktimes = WorkTime::findByUser($userId);
+        } else {
+            $worktimes = WorkTime::all();
+        }
+
         $this->jsonResponse($worktimes);
     }
 
     public function store(): void
     {
         $data = $this->getPostData();
+
+        // Wenn keine user_id angegeben ist, die ID des angemeldeten Benutzers verwenden
+        if (!isset($data['user_id']) && isset($this->userContext['sub'])) {
+            $data['user_id'] = $this->userContext['sub'];
+        }
+
         $requiredFields = ['user_id', 'location_id', 'start_time'];
         $missingFields = [];
 

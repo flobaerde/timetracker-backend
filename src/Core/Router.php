@@ -53,6 +53,9 @@ class Router
                 if (is_array($handler)) {
                     [$controllerClass, $methodName] = $handler;
                     $controller = new $controllerClass();
+                    if ($controller instanceof \App\Controllers\Controller) {
+                        $controller->setUserContext($this->userContext);
+                    }
                     $controller->$methodName($params);
                 } else {
                     $handler($params);

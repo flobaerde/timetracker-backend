@@ -14,6 +14,14 @@ class WorkTime
         return $stmt->fetchAll();
     }
 
+    public static function findByUser(int $userId): array
+    {
+        $db = Database::getConnection();
+        $stmt = $db->prepare("SELECT * FROM work_times WHERE user_id = ?");
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     public static function create(array $data): bool
     {
         $db = Database::getConnection();

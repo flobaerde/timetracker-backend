@@ -4,6 +4,13 @@ namespace App\Controllers;
 
 abstract class Controller
 {
+    protected ?array $userContext = null;
+
+    public function setUserContext(?array $userContext): void
+    {
+        $this->userContext = $userContext;
+    }
+
     protected function jsonResponse(mixed $data, int $statusCode = 200): void
     {
         header('Content-Type: application/json');

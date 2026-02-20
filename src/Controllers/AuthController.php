@@ -4,7 +4,7 @@ namespace App\Controllers;
 
 use App\Services\AuthService;
 
-class AuthController
+class AuthController extends Controller
 {
     private AuthService $authService;
 
@@ -15,45 +15,42 @@ class AuthController
 
     public function login(): void
     {
-        $data = json_decode(file_get_contents('php://input'), true);
+        $data = $this->getPostData();
         $username = $data['username'] ?? '';
         $password = $data['password'] ?? '';
 
         $response = $this->authService->authenticate($username, $password);
 
         if ($response) {
-            echo json_encode($response);
+            $this->jsonResponse($response);
         } else {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid credentials']);
+            $this->jsonResponse(['error' => 'Invalid credentials'], 401);
         }
     }
 
     public function refresh(): void
     {
-        $data = json_decode(file_get_contents('php://input'), true);
+        $data = $this->getPostData();
         $refreshToken = $data['refresh_token'] ?? '';
 
         $response = $this->authService->refresh($refreshToken);
 
         if ($response) {
-            echo json_encode($response);
+            $this->jsonResponse($response);
         } else {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid refresh token']);
+            $this->jsonResponse(['error' => 'Invalid refresh token'], 401);
         }
     }
 
     public function logout(): void
     {
-        $data = json_decode(file_get_contents('php://input'), true);
+        $data = $this->getPostData();
         $refreshToken = $data['refresh_token'] ?? '';
 
         if ($this->authService->logout($refreshToken)) {
-            echo json_encode(['message' => 'Logged out successfully']);
+            $this->jsonResponse(['message' => 'Logged out successfully']);
         } else {
-            http_response_code(400);
-            echo json_encode(['error' => 'Invalid refresh token or already logged out']);
+            $this->jsonResponse(['error' => 'Invalid refresh token or already logged out'], 400);
         }
     }
 }
