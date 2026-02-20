@@ -50,8 +50,12 @@ class WorkTimeController extends Controller
             return;
         }
 
-        if (WorkTime::create($data)) {
-            $this->jsonResponse(['message' => 'Work time created successfully'], 201);
+        $id = WorkTime::create($data);
+        if ($id) {
+            $this->jsonResponse([
+                'id' => $id,
+                'message' => 'Work time created successfully'
+            ], 201);
         } else {
             $this->jsonResponse(['error' => 'Failed to create work time'], 500);
         }

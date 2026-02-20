@@ -22,16 +22,19 @@ class WorkTime
         return $stmt->fetchAll();
     }
 
-    public static function create(array $data): bool
+    public static function create(array $data): int|bool
     {
         $db = Database::getConnection();
         $stmt = $db->prepare("INSERT INTO work_times (user_id, location_id, start_time, end_time) VALUES (?, ?, ?, ?)");
-        return $stmt->execute([
+        if ($stmt->execute([
             $data['user_id'],
             $data['location_id'],
             $data['start_time'],
             $data['end_time'] ?? null
-        ]);
+        ])) {
+            return (int)$db->lastInsertId();
+        }
+        return false;
     }
 
     public static function update(int $id, array $data): bool
