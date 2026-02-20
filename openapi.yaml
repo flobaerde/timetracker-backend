@@ -1,0 +1,372 @@
+openapi: 3.0.3
+info:
+  title: Timer API
+  description: API zur Erfassung von Arbeitszeiten.
+  version: 1.0.0
+servers:
+  - url: /
+    description: Lokale Server-URL
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    
+    AuthResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        expires_in:
+          type: integer
+
+    TokenRefreshRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+
+    LogoutRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok, error]
+        timestamp:
+          type: string
+          format: date-time
+        database:
+          type: string
+          enum: [ok, unavailable]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        deleted:
+          type: boolean
+
+    Location:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        deleted:
+          type: boolean
+
+    WorkTime:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        location_id:
+          type: integer
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+          nullable: true
+
+    WorkTimeCreate:
+      type: object
+      required:
+        - location_id
+        - start_time
+      properties:
+        user_id:
+          type: integer
+          description: Optional. Falls nicht angegeben, wird die ID des angemeldeten Benutzers verwendet.
+        location_id:
+          type: integer
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+          nullable: true
+
+    WorkTimeUpdate:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        location_id:
+          type: integer
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+          nullable: true
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        missing:
+          type: array
+          items:
+            type: string
+
+paths:
+  /login:
+    post:
+      summary: Benutzer-Login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login erfolgreich
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Ungültige Anmeldedaten
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /refresh:
+    post:
+      summary: Access Token erneuern
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+      responses:
+        '200':
+          description: Token erfolgreich erneuert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Ungültiger Refresh Token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /logout:
+    post:
+      summary: Benutzer-Logout
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+      responses:
+        '200':
+          description: Logout erfolgreich
+        '400':
+          description: Ungültiger Request
+
+  /health:
+    get:
+      summary: Health Check
+      tags: [System]
+      responses:
+        '200':
+          description: System ist bereit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Systemfehler oder Datenbank nicht verfügbar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /users:
+    get:
+      summary: Liste aller Benutzer
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste der Benutzer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          description: Nicht autorisiert
+
+  /locations:
+    get:
+      summary: Liste aller Standorte
+      tags: [Locations]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste der Standorte
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Location'
+        '401':
+          description: Nicht autorisiert
+
+  /worktimes:
+    get:
+      summary: Liste der Arbeitszeiten
+      description: Gibt die Arbeitszeiten des angemeldeten Benutzers zurück, oder alle, wenn ein Admin (zukünftig) eine user_id angibt.
+      tags: [WorkTimes]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: user_id
+          schema:
+            type: integer
+          description: ID des Benutzers, für den die Zeiten abgerufen werden sollen.
+      responses:
+        '200':
+          description: Liste der Arbeitszeiten
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkTime'
+        '401':
+          description: Nicht autorisiert
+
+    post:
+      summary: Neue Arbeitszeit erfassen
+      tags: [WorkTimes]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkTimeCreate'
+      responses:
+        '201':
+          description: Arbeitszeit erfolgreich erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  message:
+                    type: string
+        '400':
+          description: Fehlerhafte Daten oder fehlende Pflichtfelder
+        '401':
+          description: Nicht autorisiert
+
+  /worktimes/{id}:
+    patch:
+      summary: Arbeitszeit aktualisieren
+      tags: [WorkTimes]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkTimeUpdate'
+      responses:
+        '200':
+          description: Arbeitszeit erfolgreich aktualisiert
+        '400':
+          description: Keine Daten angegeben oder fehlerhaftes Format
+        '401':
+          description: Nicht autorisiert
+        '404':
+          description: Arbeitszeit nicht gefunden
+
+    delete:
+      summary: Arbeitszeit löschen
+      tags: [WorkTimes]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Arbeitszeit erfolgreich gelöscht
+        '401':
+          description: Nicht autorisiert
+        '404':
+          description: Arbeitszeit nicht gefunden
