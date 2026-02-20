@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\WorkTime;
+use App\Core\DateTimeHelper;
 
 class WorkTimeController extends Controller
 {
@@ -50,6 +51,21 @@ class WorkTimeController extends Controller
             return;
         }
 
+        // Datumswerte formatieren
+        $data['start_time'] = DateTimeHelper::formatForDatabase($data['start_time']);
+        if (!$data['start_time']) {
+            $this->jsonResponse(['error' => 'Invalid start_time format'], 400);
+            return;
+        }
+
+        if (isset($data['end_time'])) {
+            $data['end_time'] = DateTimeHelper::formatForDatabase($data['end_time']);
+            if (!$data['end_time']) {
+                $this->jsonResponse(['error' => 'Invalid end_time format'], 400);
+                return;
+            }
+        }
+
         $id = WorkTime::create($data);
         if ($id) {
             $this->jsonResponse([
@@ -69,6 +85,22 @@ class WorkTimeController extends Controller
         if (empty($data)) {
             $this->jsonResponse(['error' => 'No data provided'], 400);
             return;
+        }
+
+        // Datumswerte formatieren, falls vorhanden
+        if (isset($data['start_time'])) {
+            $data['start_time'] = DateTimeHelper::formatForDatabase($data['start_time']);
+            if (!$data['start_time']) {
+                $this->jsonResponse(['error' => 'Invalid start_time format'], 400);
+                return;
+            }
+        }
+        if (isset($data['end_time'])) {
+            $data['end_time'] = DateTimeHelper::formatForDatabase($data['end_time']);
+            if (!$data['end_time']) {
+                $this->jsonResponse(['error' => 'Invalid end_time format'], 400);
+                return;
+            }
         }
 
         if (WorkTime::update($id, $data)) {

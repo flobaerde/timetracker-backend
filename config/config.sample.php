@@ -13,5 +13,6 @@ return [
         'secret' => 'YOUR_SUPER_SECRET_KEY_CHANGE_ME',
         'access_token_lifetime' => 3600, // 1 hour
         'refresh_token_lifetime' => 2592000, // 30 days
-    ]
+    ],
+    'timezone' => 'Europe/Berlin',
 ];
