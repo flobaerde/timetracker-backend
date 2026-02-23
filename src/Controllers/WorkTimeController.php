@@ -110,6 +110,66 @@ class WorkTimeController extends Controller
         }
     }
 
+    public function replace(array $params): void
+    {
+        $id = (int)$params['id'];
+        $data = $this->getPostData();
+
+        // Überprüfen, ob der Eintrag existiert
+        $worktime = WorkTime::find($id);
+        if (!$worktime) {
+            $this->jsonResponse(['error' => 'Work time not found'], 404);
+            return;
+        }
+
+        // Wenn keine user_id angegeben ist, die ID des angemeldeten Benutzers verwenden
+        if (!isset($data['user_id']) && isset($this->userContext['sub'])) {
+            $data['user_id'] = $this->userContext['sub'];
+        }
+
+        // Bei PUT müssen alle Pflichtfelder vorhanden sein
+        $requiredFields = ['user_id', 'location_id', 'start_time'];
+        $missingFields = [];
+
+        foreach ($requiredFields as $field) {
+            if (!isset($data[$field])) {
+                $missingFields[] = $field;
+            }
+        }
+
+        if (!empty($missingFields)) {
+            $this->jsonResponse([
+                'error' => 'Missing required fields for PUT',
+                'missing' => $missingFields
+            ], 400);
+            return;
+        }
+
+        // Datumswerte formatieren
+        $data['start_time'] = DateTimeHelper::formatForDatabase($data['start_time']);
+        if (!$data['start_time']) {
+            $this->jsonResponse(['error' => 'Invalid start_time format'], 400);
+            return;
+        }
+
+        if (isset($data['end_time'])) {
+            $data['end_time'] = DateTimeHelper::formatForDatabase($data['end_time']);
+            if (!$data['end_time']) {
+                $this->jsonResponse(['error' => 'Invalid end_time format'], 400);
+                return;
+            }
+        } else {
+            // Bei PUT setzen wir end_time auf null, wenn es nicht mitgegeben wird
+            $data['end_time'] = null;
+        }
+
+        if (WorkTime::update($id, $data)) {
+            $this->jsonResponse(['message' => 'Work time replaced successfully']);
+        } else {
+            $this->jsonResponse(['error' => 'Failed to replace work time'], 500);
+        }
+    }
+
     public function destroy(array $params): void
     {
         $id = (int)$params['id'];

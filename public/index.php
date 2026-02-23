@@ -24,6 +24,7 @@ $router->addRoute('GET', '/worktimes', [WorkTimeController::class, 'index']);
 
 // WorkTime routes
 $router->addRoute('POST', '/worktimes', [WorkTimeController::class, 'store']);
+$router->addRoute('PUT', '/worktimes/{id}', [WorkTimeController::class, 'replace']);
 $router->addRoute('PATCH', '/worktimes/{id}', [WorkTimeController::class, 'update']);
 $router->addRoute('DELETE', '/worktimes/{id}', [WorkTimeController::class, 'destroy']);
 

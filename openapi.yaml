@@ -325,6 +325,34 @@ paths:
           description: Nicht autorisiert
 
   /worktimes/{id}:
+    put:
+      summary: Arbeitszeit ersetzen
+      description: Ersetzt einen kompletten Arbeitszeit-Eintrag. Alle erforderlichen Felder müssen angegeben werden. Nicht angegebene optionale Felder werden auf null gesetzt.
+      tags: [WorkTimes]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkTimeCreate'
+      responses:
+        '200':
+          description: Arbeitszeit erfolgreich ersetzt
+        '400':
+          description: Fehlende Pflichtfelder oder fehlerhaftes Format
+        '401':
+          description: Nicht autorisiert
+        '404':
+          description: Arbeitszeit nicht gefunden
+
     patch:
       summary: Arbeitszeit aktualisieren
       tags: [WorkTimes]
