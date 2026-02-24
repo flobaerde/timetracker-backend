@@ -140,6 +140,48 @@ components:
           format: date-time
           nullable: true
 
+    Pause:
+      type: object
+      properties:
+        id:
+          type: integer
+        work_time_id:
+          type: integer
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+          nullable: true
+
+    PauseCreate:
+      type: object
+      required:
+        - worktime_id
+        - start_time
+      properties:
+        worktime_id:
+          type: integer
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+          nullable: true
+
+    PauseUpdate:
+      type: object
+      properties:
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+          nullable: true
+
     Error:
       type: object
       properties:
@@ -398,3 +440,144 @@ paths:
           description: Nicht autorisiert
         '404':
           description: Arbeitszeit nicht gefunden
+
+  /pauses:
+    get:
+      summary: Liste der Pausen
+      description: Gibt alle Pausen zurück, oder filtert nach einer bestimmten worktime_id.
+      tags: [Pauses]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: worktime_id
+          schema:
+            type: integer
+          description: ID der Arbeitszeit, nach der gefiltert werden soll.
+      responses:
+        '200':
+          description: Liste der Pausen
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pause'
+        '401':
+          description: Nicht autorisiert
+
+    post:
+      summary: Neue Pause erfassen
+      tags: [Pauses]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseCreate'
+      responses:
+        '201':
+          description: Pause erfolgreich erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  message:
+                    type: string
+        '400':
+          description: Fehlerhafte Daten, Zeitkonflikt oder fehlende Pflichtfelder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Nicht autorisiert
+
+  /pauses/{id}:
+    put:
+      summary: Pause ersetzen
+      description: Ersetzt eine Pause vollständig. worktime_id darf nicht geändert werden.
+      tags: [Pauses]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseUpdate'
+      responses:
+        '200':
+          description: Pause erfolgreich ersetzt
+        '400':
+          description: Fehlerhafte Daten oder Zeitkonflikt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Nicht autorisiert
+        '404':
+          description: Pause nicht gefunden
+
+    patch:
+      summary: Pause aktualisieren
+      description: Aktualisiert Teile einer Pause. worktime_id darf nicht geändert werden.
+      tags: [Pauses]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseUpdate'
+      responses:
+        '200':
+          description: Pause erfolgreich aktualisiert
+        '400':
+          description: Fehlerhafte Daten oder Zeitkonflikt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Nicht autorisiert
+        '404':
+          description: Pause nicht gefunden
+
+    delete:
+      summary: Pause löschen
+      tags: [Pauses]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Pause erfolgreich gelöscht
+        '401':
+          description: Nicht autorisiert
+        '404':
+          description: Pause nicht gefunden
