@@ -39,4 +39,9 @@ $router->addRoute('DELETE', '/pauses/{id}', [PauseController::class, 'destroy'])
 $method = $_SERVER['REQUEST_METHOD'];
 $uri = $_SERVER['REQUEST_URI'];
 
+if($uri === "/index.php" || $uri === "/"){
+    header("Location: /backend.html");
+    exit;
+}
+
 $router->handle($method, $uri);
