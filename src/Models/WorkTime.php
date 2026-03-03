@@ -7,10 +7,19 @@ use PDO;
 
 class WorkTime
 {
-    public static function all(): array
+    public static function all(?int $sinceHours = null): array
     {
         $db = Database::getConnection();
-        $stmt = $db->query("SELECT * FROM work_times");
+        $query = "SELECT * FROM work_times";
+        $params = [];
+
+        if ($sinceHours !== null) {
+            $query .= " WHERE start_time >= DATE_SUB(NOW(), INTERVAL ? HOUR)";
+            $params[] = $sinceHours;
+        }
+
+        $stmt = $db->prepare($query);
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
@@ -22,11 +31,19 @@ class WorkTime
         return $stmt->fetch();
     }
 
-    public static function findByUser(int $userId): array
+    public static function findByUser(int $userId, ?int $sinceHours = null): array
     {
         $db = Database::getConnection();
-        $stmt = $db->prepare("SELECT * FROM work_times WHERE user_id = ?");
-        $stmt->execute([$userId]);
+        $query = "SELECT * FROM work_times WHERE user_id = ?";
+        $params = [$userId];
+
+        if ($sinceHours !== null) {
+            $query .= " AND start_time >= DATE_SUB(NOW(), INTERVAL ? HOUR)";
+            $params[] = $sinceHours;
+        }
+
+        $stmt = $db->prepare($query);
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 

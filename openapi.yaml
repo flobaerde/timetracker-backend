@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Timer API
   description: API zur Erfassung von Arbeitszeiten.
-  version: 1.0.0
+  version: 1.1.0
 servers:
   - url: /
     description: Lokale Server-URL
@@ -326,6 +326,12 @@ paths:
           schema:
             type: integer
           description: ID des Benutzers, für den die Zeiten abgerufen werden sollen.
+        - in: query
+          name: since_hours
+          schema:
+            type: integer
+            minimum: 1
+          description: Gibt nur Arbeitszeiten zurück, die innerhalb der letzten x Stunden begonnen wurden.
       responses:
         '200':
           description: Liste der Arbeitszeiten

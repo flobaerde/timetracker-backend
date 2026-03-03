@@ -11,15 +11,16 @@ class WorkTimeController extends Controller
     {
         // Wenn keine user_id angegeben ist, nur die Zeiten des angemeldeten Benutzers anzeigen
         $userId = $_GET['user_id'] ?? null;
+        $sinceHours = isset($_GET['since_hours']) ? (int)$_GET['since_hours'] : null;
         
         if ($userId === null && isset($this->userContext['sub'])) {
             $userId = $this->userContext['sub'];
         }
 
         if ($userId) {
-            $worktimes = WorkTime::findByUser($userId);
+            $worktimes = WorkTime::findByUser((int)$userId, $sinceHours);
         } else {
-            $worktimes = WorkTime::all();
+            $worktimes = WorkTime::all($sinceHours);
         }
 
         $this->jsonResponse($worktimes);
