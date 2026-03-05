@@ -1,0 +1,48 @@
+# Disable Directory Listings
+Options -Indexes
+
+# Authorization Header Fix for Shared Hosting
+SetEnvIf Authorization "^Bearer\s+([A-Za-z0-9\-_\.=]{1,8192})$" HTTP_AUTHORIZATION=$0
+SetEnvIf Authorization .+ dontlog
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; form-action 'self';"
+    Header set Referrer-Policy "no-referrer"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</IfModule>
+
+# Block access to sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+<FilesMatch "^(composer\.json|composer\.lock|openapi\.yaml)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Limit allowed HTTP methods
+<LimitExcept GET POST PUT PATCH DELETE>
+    Deny from all
+</LimitExcept>
+
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Redirect Trailing Slashes If Not A Directory...
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} (.+)/$
+RewriteRule ^ %1 [L,R=301]
+
+# Handle Front Controller...
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
