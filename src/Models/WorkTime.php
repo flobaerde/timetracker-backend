@@ -47,6 +47,35 @@ class WorkTime
         return $stmt->fetchAll();
     }
 
+    public static function getFullHistoryByUser(int $userId, ?int $year = null): array
+    {
+        $db = Database::getConnection();
+        $query = "SELECT 
+                    wt.id, 
+                    wt.start_time, 
+                    wt.end_time, 
+                    l.location_icon, 
+                    l.location_name,
+                    (SELECT COUNT(*) FROM pauses p WHERE p.work_time_id = wt.id) as pause_count,
+                    (SELECT SUM(TIMESTAMPDIFF(SECOND, p.start_time, IFNULL(p.end_time, p.start_time))) FROM pauses p WHERE p.work_time_id = wt.id) as pause_duration_seconds
+                  FROM work_times wt
+                  LEFT JOIN locations l ON wt.location_id = l.id
+                  WHERE wt.user_id = ?";
+        
+        $params = [$userId];
+        
+        if ($year !== null) {
+            $query .= " AND YEAR(wt.start_time) = ?";
+            $params[] = $year;
+        }
+
+        $query .= " ORDER BY wt.start_time DESC";
+
+        $stmt = $db->prepare($query);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
     public static function create(array $data): int|bool
     {
         $db = Database::getConnection();

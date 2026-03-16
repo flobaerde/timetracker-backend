@@ -20,6 +20,15 @@ abstract class Controller
 
     protected function getPostData(): array
     {
+        if (!empty($_POST)) {
+            return $_POST;
+        }
         return json_decode(file_get_contents('php://input'), true) ?? [];
+    }
+
+    protected function redirect(string $url): void
+    {
+        header("Location: $url");
+        exit;
     }
 }

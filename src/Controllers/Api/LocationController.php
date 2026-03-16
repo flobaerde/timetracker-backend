@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Api;
+
+use App\Controllers\Controller;
 
 use App\Models\Location;
 

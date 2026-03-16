@@ -1,0 +1,55 @@
+/* Admin Styles */
+.admin-table-container {
+    overflow-x: auto;
+    margin-top: 1.5rem;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.admin-actions-cell {
+    padding: 0 0.75rem;
+    white-space: nowrap;
+    width: 1%;
+}
+
+.admin-actions-container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 40px;
+}
+
+.admin-table th {
+    background-color: var(--bg-color);
+    font-weight: 600;
+}
+
+.badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+}
+
+.badge-danger {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+}

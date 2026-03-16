@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Api;
 
+use App\Controllers\Controller;
 use App\Services\AuthService;
 
 class AuthController extends Controller

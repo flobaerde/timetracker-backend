@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Timer API
   description: API zur Erfassung von Arbeitszeiten.
-  version: 1.1.0
+  version: 1.2.0
 servers:
   - url: /
     description: Lokale Server-URL
@@ -195,7 +195,7 @@ components:
             type: string
 
 paths:
-  /login:
+  /api/login:
     post:
       summary: Benutzer-Login
       tags: [Auth]
@@ -219,7 +219,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /refresh:
+  /api/refresh:
     post:
       summary: Access Token erneuern
       tags: [Auth]
@@ -243,7 +243,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /logout:
+  /api/logout:
     post:
       summary: Benutzer-Logout
       tags: [Auth]
@@ -259,7 +259,7 @@ paths:
         '400':
           description: Ungültiger Request
 
-  /health:
+  /api/health:
     get:
       summary: Health Check
       tags: [System]
@@ -277,7 +277,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
 
-  /users:
+  /api/users:
     get:
       summary: Liste aller Benutzer
       tags: [Users]
@@ -295,7 +295,7 @@ paths:
         '401':
           description: Nicht autorisiert
 
-  /locations:
+  /api/locations:
     get:
       summary: Liste aller Standorte
       tags: [Locations]
@@ -313,7 +313,7 @@ paths:
         '401':
           description: Nicht autorisiert
 
-  /worktimes:
+  /api/worktimes:
     get:
       summary: Liste der Arbeitszeiten
       description: Gibt die Arbeitszeiten des angemeldeten Benutzers zurück, oder alle, wenn ein Admin (zukünftig) eine user_id angibt.
@@ -372,7 +372,7 @@ paths:
         '401':
           description: Nicht autorisiert
 
-  /worktimes/{id}:
+  /api/worktimes/{id}:
     put:
       summary: Arbeitszeit ersetzen
       description: Ersetzt einen kompletten Arbeitszeit-Eintrag. Alle erforderlichen Felder müssen angegeben werden. Nicht angegebene optionale Felder werden auf null gesetzt.
@@ -447,7 +447,7 @@ paths:
         '404':
           description: Arbeitszeit nicht gefunden
 
-  /pauses:
+  /api/pauses:
     get:
       summary: Liste der Pausen
       description: Gibt alle Pausen zurück, oder filtert nach einer bestimmten worktime_id.
@@ -504,7 +504,7 @@ paths:
         '401':
           description: Nicht autorisiert
 
-  /pauses/{id}:
+  /api/pauses/{id}:
     put:
       summary: Pause ersetzen
       description: Ersetzt eine Pause vollständig. worktime_id darf nicht geändert werden.

@@ -1,0 +1,37 @@
+@import "./reset.css";
+@import "./common.css";
+@import "./auth.css";
+@import "./navigation.css";
+@import "./modals.css";
+@import "./admin.css";
+@import "./forms.css";
+@import "./components.css";
+@import "./header.css";
+@import "./noworkingdays.css";
+@import "./profile.css";
+@import "./footer.css";
+@import "./cards.css";
+
+:root {
+    --primary-color: #F2AF0D;
+    --primary-hover: #C68F0B;
+    --bg-color: #f9fafb;
+    --card-bg: #ffffff;
+    --text-color: #111827;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --success-bg: #ecfdf5;
+    --success-text: #065f46;
+    --error-bg: #fef2f2;
+    --error-text: #991b1b;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+@font-face {
+    font-family: 'Material Icons';
+    font-style: normal;
+    font-weight: 400;
+    src: url('/fonts/MaterialIcons-Regular.woff2') format('woff2'),
+         url('/fonts/MaterialIcons-Regular.ttf') format('truetype');
+}
+

@@ -25,11 +25,15 @@ class AuthService
     public function authenticate(string $username, string $password): ?array
     {
         $db = Database::getConnection();
-        $stmt = $db->prepare("SELECT * FROM users WHERE username = ? AND deleted = 0");
-        $stmt->execute([$username]);
+        $stmt = $db->prepare("SELECT * FROM users WHERE (username = ? OR email = ?) AND deleted = 0");
+        $stmt->execute([$username, $username]);
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password_hash'])) {
+            // Check if account is active and approved
+            if (!$user['is_active'] || !$user['is_approved']) {
+                return null;
+            }
             return $this->createTokenResponse($user);
         }
 

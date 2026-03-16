@@ -15,4 +15,17 @@ return [
         'refresh_token_lifetime' => 2592000, // 30 days
     ],
     'timezone' => 'Europe/Berlin',
+    'smtp' => [
+        'host' => 'smtp.example.com',
+        'port' => 587,
+        'username' => 'user@example.com',
+        'password' => 'secret',
+        'from_email' => 'noreply@example.com',
+        'from_name' => 'Arbeitszeiterfassung',
+        'encryption' => 'tls',
+    ],
+    'media_path' => __DIR__ . '/../storage',
+    'password_history_days' => 90,
+    'allow_registration' => true,
+    'allow_password_reset' => true,
 ];

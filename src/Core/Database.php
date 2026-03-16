@@ -30,6 +30,14 @@ class Database
 
             try {
                 self::$instance = new PDO($dsn, $user, $pass, $options);
+                
+                // Set timezone from config if available
+                if (isset($config['timezone'])) {
+                    $tz = new \DateTimeZone($config['timezone']);
+                    $offset = $tz->getOffset(new \DateTime());
+                    $offsetHours = sprintf('%+03d:%02d', $offset / 3600, abs($offset % 3600) / 60);
+                    self::$instance->exec("SET time_zone = '$offsetHours'");
+                }
             } catch (PDOException $e) {
                 http_response_code(500);
                 echo json_encode(['error' => 'Database connection failed']);
@@ -38,5 +46,10 @@ class Database
         }
 
         return self::$instance;
+    }
+
+    public static function reset(): void
+    {
+        self::$instance = null;
     }
 }

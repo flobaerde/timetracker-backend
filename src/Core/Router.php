@@ -34,16 +34,28 @@ class Router
             $uri = rtrim($uri, '/');
         }
 
-        if ($uri !== '/health' && $uri !== '/login' && $uri !== '/refresh' && $uri !== '/logout') {
-            if (!$this->authenticate()) {
-                http_response_code(401);
-                echo json_encode(['error' => 'Unauthorized']);
-                return;
+        $uri = $this->handleCompatibility($method, $uri);
+
+        // Check if it's an API route
+        $isApiRoute = str_starts_with($uri, '/api/');
+
+        if ($isApiRoute) {
+            $apiPath = substr($uri, 4); // Remove /api
+            if ($apiPath === '') $apiPath = '/';
+            
+            if ($apiPath !== '/health' && $apiPath !== '/login' && $apiPath !== '/refresh' && $apiPath !== '/logout') {
+                if (!$this->authenticate()) {
+                    http_response_code(401);
+                    header('Content-Type: application/json');
+                    echo json_encode(['error' => 'Unauthorized']);
+                    return;
+                }
             }
         }
 
         foreach ($this->routes as $route) {
-            $pattern = preg_replace('/\{(\w+)\}/', '(?P<$1>[^/]+)', $route['path']);
+            // Replace {param} with named capturing group. We use .+ to allow slashes in parameters.
+            $pattern = preg_replace('/\{(\w+)\}/', '(?P<$1>.+)', $route['path']);
             $pattern = "#^" . $pattern . "$#";
 
             if ($route['method'] === $method && preg_match($pattern, $uri, $matches)) {
@@ -64,8 +76,39 @@ class Router
             }
         }
 
-        http_response_code(404);
-        echo json_encode(['error' => 'Route not found']);
+        if ($isApiRoute) {
+            http_response_code(404);
+            header('Content-Type: application/json');
+            echo json_encode(['error' => 'Route not found']);
+        } else {
+            http_response_code(404);
+            echo "404 - Seite nicht gefunden";
+        }
+    }
+
+    private function handleCompatibility(string $method, string $uri): string
+    {
+        $oldApiRoutes = ['health', 'users', 'locations', 'worktimes', 'pauses', 'login', 'refresh', 'logout'];
+        $pathParts = explode('/', ltrim($uri, '/'));
+        
+        if (in_array($pathParts[0], $oldApiRoutes) && !str_starts_with($uri, '/api/')) {
+            $isWebRoute = false;
+            foreach ($this->routes as $route) {
+                if ($route['method'] === $method && !str_starts_with($route['path'], '/api/')) {
+                    $pattern = preg_replace('/\{(\w+)\}/', '(?P<$1>[^/]+)', $route['path']);
+                    $pattern = "#^" . $pattern . "$#";
+                    if (preg_match($pattern, $uri)) {
+                        $isWebRoute = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (!$isWebRoute || ($method === 'POST' && in_array($pathParts[0], ['login', 'logout', 'refresh']))) {
+                return '/api' . $uri;
+            }
+        }
+        return $uri;
     }
 
     private function authenticate(): bool

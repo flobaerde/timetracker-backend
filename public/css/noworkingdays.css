@@ -1,0 +1,110 @@
+.page-header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.filter-form {
+    display: flex;
+    flex-basis: 100%;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-label {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.filter-select {
+    padding: 0.4rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: white;
+}
+
+.checkbox-label {
+    margin-bottom: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.modal-title-mt0 {
+    margin-top: 0;
+}
+
+.modal-error-flash {
+    display: none;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.form-group-mb1 {
+    margin-bottom: 1rem;
+}
+
+.form-label-block {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.form-input-full {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.form-actions-mt15 {
+    margin-top: 1.5rem;
+}
+
+.btn-full {
+    width: 100%;
+    padding: 0.6rem;
+}
+
+.modal-delete-confirm {
+    max-width: 400px;
+    text-align: center;
+}
+
+.modal-actions-mt2 {
+    margin-top: 2rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.btn-cancel {
+    background: #ccc;
+    color: black;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: white;
+}
+
+.table-text-center {
+    text-align: center;
+}
+
+.tr-public-holiday {
+    background-color: #f8f9fa;
+    color: #6c757d;
+}
+
+.text-italic-small {
+    font-size: 0.8rem;
+    font-style: italic;
+}

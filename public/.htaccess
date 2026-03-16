@@ -10,7 +10,7 @@ SetEnvIf Authorization .+ dontlog
     Header set X-Content-Type-Options "nosniff"
     Header set X-XSS-Protection "1; mode=block"
     Header set X-Frame-Options "SAMEORIGIN"
-    Header set Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; form-action 'self';"
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; form-action 'self';"
     Header set Referrer-Policy "no-referrer"
     Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
     Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
@@ -41,6 +41,18 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} (.+)/$
 RewriteRule ^ %1 [L,R=301]
+
+# API Backward Compatibility
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(health|users|locations|worktimes|pauses)(/.*)?$ /api/$1$2 [L,QSA]
+
+# API Login/Refresh/Logout Backward Compatibility (must be separate to handle POST)
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(login|refresh|logout)$ /api/$1 [L,QSA]
 
 # Handle Front Controller...
 RewriteCond %{REQUEST_FILENAME} !-d
